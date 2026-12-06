@@ -134,18 +134,19 @@ export async function getCommentsBySlug(slug: string): Promise<Comment[]> {
 }
 
 export async function getBlogStats() {
-  const result = await db.execute(sql`
+  const [stats] = await db.execute<{
+    totalViews: number;
+    totalHearts: number;
+    totalComments: number;
+  }>(
+    sql`
     SELECT
       (SELECT COALESCE(SUM(v.count), 0) FROM views v) AS "totalViews",
       (SELECT COALESCE(SUM(h.count), 0) FROM hearts h) AS "totalHearts",
       (SELECT COALESCE(COUNT(*), 0) FROM comment c) AS "totalComments";
-  `);
+  `,
+    'objects',
+  );
 
-  const [stats] = result.rows;
-
-  return stats as {
-    totalViews: number;
-    totalHearts: number;
-    totalComments: number;
-  };
+  return stats;
 }

@@ -5,14 +5,14 @@ import { connection } from 'next/server';
 
 import { FormSubmit } from '~/components/form-submit';
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar';
-import { auth } from '~/lib/auth';
+import { auth, getSession } from '~/lib/auth';
 
 import { getCommentsBySlug } from '../functions/queries';
 import { CommentsManager } from './comments-manager';
 
 export async function CommentsSection({ slug }: Readonly<{ slug: string }>) {
   await connection();
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
   const initialComments = await getCommentsBySlug(slug);
   const user = session?.user
     ? { id: session.user.id, name: session.user.name, image: session.user.image }

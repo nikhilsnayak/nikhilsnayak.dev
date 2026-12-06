@@ -1,21 +1,20 @@
 /* oxlint-disable next/no-img-element -- ImageResponse needs native img elements to embed raster assets. */
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
 
+import fontRegular from '~/assets/fonts/Geist-Regular.ttf' with { type: 'bytes' };
+import fontMono from '~/assets/fonts/JetBrainsMono-Regular.ttf' with { type: 'bytes' };
+import portrait from '~/assets/images/portrait-dot-matrix.png' with { type: 'bytes' };
 import { NameMark } from '~/components/name-mark';
 
 import { imagePalette as palette } from './image-palette';
 
-const [fontRegular, fontMono, portrait] = await Promise.all([
-  fs.readFile(path.join(process.cwd(), 'src/assets/fonts/Geist-Regular.ttf')),
-  fs.readFile(path.join(process.cwd(), 'src/assets/fonts/JetBrainsMono-Regular.ttf')),
-  fs.readFile(path.join(process.cwd(), 'src/assets/images/portrait-dot-matrix.png')),
-]);
+const geistFont = Buffer.from(fontRegular);
+const monoFont = Buffer.from(fontMono);
 
-const portraitSource = `data:image/png;base64,${portrait.toString('base64')}`;
+// TypeScript types every `.png` import as StaticImageData, regardless of the `bytes` attribute.
+const portraitBytes = portrait as unknown as Uint8Array<ArrayBuffer>;
+const portraitSource = `data:image/png;base64,${Buffer.from(portraitBytes).toString('base64')}`;
 const grainSource = `data:image/svg+xml;base64,${Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch" seed="7"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1200" height="630" filter="url(#grain)"/></svg>',
 ).toString('base64')}`;
@@ -132,8 +131,8 @@ function renderSocialImage(content: ReactNode) {
     {
       ...socialImageSize,
       fonts: [
-        { name: 'Geist', data: fontRegular, style: 'normal', weight: 400 },
-        { name: 'JetBrains Mono', data: fontMono, style: 'normal', weight: 400 },
+        { name: 'Geist', data: geistFont, style: 'normal', weight: 400 },
+        { name: 'JetBrains Mono', data: monoFont, style: 'normal', weight: 400 },
       ],
     },
   );

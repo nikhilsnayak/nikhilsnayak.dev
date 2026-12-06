@@ -2,9 +2,8 @@
 
 import 'server-only';
 import { eq, sql } from 'drizzle-orm';
-import { headers } from 'next/headers';
 
-import { auth } from '~/lib/auth';
+import { getSession } from '~/lib/auth';
 import { db } from '~/lib/db';
 import { comments, hearts, views } from '~/lib/db/schema';
 import { getIPHash } from '~/lib/utils/server';
@@ -72,7 +71,7 @@ export async function addHeart(prevState: HeartsInfo, formData: FormData): Promi
 export async function addComment(
   formData: FormData,
 ): Promise<CommentWithoutReplies | { error: string }> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
 
   if (!session?.user?.id) {
     return { error: 'Unauthorized' };
@@ -110,7 +109,7 @@ export async function addComment(
 export async function editComment(
   formData: FormData,
 ): Promise<CommentWithoutReplies | { error: string }> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
 
   if (!session?.user?.id) {
     return { error: 'Unauthorized' };
@@ -160,7 +159,7 @@ export async function editComment(
 export async function deleteComment(
   formData: FormData,
 ): Promise<CommentWithoutReplies | { error: string }> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
 
   if (!session?.user?.id) {
     return { error: 'Unauthorized' };

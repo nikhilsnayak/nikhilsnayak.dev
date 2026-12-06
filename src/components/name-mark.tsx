@@ -2,7 +2,7 @@ import { ComponentProps } from 'react';
 
 import { NAME_MARK_GLYPHS } from '~/lib/constants';
 
-import { DotMatrix } from './dot-matrix';
+import { dotMatrix } from './dot-matrix';
 
 export function NameMark({
   width = 404,
@@ -26,7 +26,7 @@ export function NameMark({
       className={className}
       {...rest}
     >
-      <DotMatrix glyphs={NAME_MARK_GLYPHS} />
+      {dotMatrix(NAME_MARK_GLYPHS)}
       <circle
         cx='398'
         cy='52'

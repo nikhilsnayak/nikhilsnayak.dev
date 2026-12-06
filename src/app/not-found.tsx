@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { DotMatrix, type DotProps } from '~/components/dot-matrix';
+import { dotMatrix, type DotProps } from '~/components/dot-matrix';
 import { NOT_FOUND_GLYPHS } from '~/lib/constants';
 
 const fall = (delay: number): DotProps => ({
@@ -34,7 +34,7 @@ export default function NotFound() {
           aria-hidden='true'
           className='h-auto w-full max-w-52 overflow-visible opacity-85'
         >
-          <DotMatrix glyphs={NOT_FOUND_GLYPHS} dotProps={fallingDots} />
+          {dotMatrix(NOT_FOUND_GLYPHS, fallingDots)}
         </svg>
       </h1>
       <p className='text-muted-foreground mt-8 max-w-prose text-sm leading-relaxed'>
