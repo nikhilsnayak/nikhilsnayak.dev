@@ -1,5 +1,5 @@
 ---
-title: Build your own RSC Framework - Part 2/n (Client Components)
+title: Build your own RSC Framework - Part 2 (Client Components)
 publishedAt: 2025-04-27
 series:
   id: build-your-own-rsc-framework
@@ -450,4 +450,4 @@ We now have a way to fetch data using async server components and also interacti
 
 One more small detail is that whenever we re-render the app with new React Tree, the Suspense fallbacks are triggered. For example, when we search for a movie name, the already available Movie List is replaced with **Loading...** text (Suspense fallback) until the new data is fetched from the server. You might be okay with this behavior, but this will cause bad UX with unwanted layout shifts, flickers etc. Instead we should follow Stale-While-Revalidate approach i.e., show the old data until the new data is fetched with some kind of indication that the data is being revalidated.
 
-We will be addressing all these issues in the next part by building a minimal suspense enabled full stack router. Stay tuned and happy coding!!!
+This is where the series ends. I kept pulling on these threads, including routing, revalidation, and a cleaner runtime, in [effective-rsc](/blog/introducing-effective-rsc).

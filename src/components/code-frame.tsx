@@ -105,6 +105,8 @@ export function CodeFrame({
         <pre
           ref={viewport}
           tabIndex={0}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The scrollable <pre> must stay a <pre>; role=region names it for screen readers.
+          role='region'
           aria-label={filename ? `Code: ${filename}` : 'Code block'}
           className='focus-ring m-0 scrollbar-thin [scrollbar-color:var(--border)_transparent] overflow-x-auto rounded-none border-0 bg-transparent p-0 -outline-offset-2 print:overflow-visible print:whitespace-pre-wrap'
           data-line-numbers={lineNumbers}

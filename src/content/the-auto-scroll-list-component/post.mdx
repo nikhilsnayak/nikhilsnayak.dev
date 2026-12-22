@@ -21,7 +21,7 @@ On Nov 20, 2024, I discovered this post by [@TkDodo](https://x.com/TkDodo).
 
 It's a pretty interesting thread, and the answer to all the questions involving the `useRef` + `useEffect` combination for imperative DOM manipulation is to use [Callback Refs](https://tkdodo.eu/blog/avoiding-use-effect-with-callback-refs).
 
-I had the same use case: implementing auto-scroll to the bottom for my RAG chatbot [zoro](/bot). However, one gotcha with callback refs is that, unlike `useEffect`, we can't return a cleanup function. Instead, when the component unmounts from the DOM, the callback ref will be called with a `null` value, which you can check to perform the cleanup. This felt a bit cumbersome to me.
+I had the same use case: implementing auto-scroll to the bottom for my RAG chatbot. However, one gotcha with callback refs is that, unlike `useEffect`, we can't return a cleanup function. Instead, when the component unmounts from the DOM, the callback ref will be called with a `null` value, which you can check to perform the cleanup. This felt a bit cumbersome to me.
 
 Luckily, [React 19 fixes this](https://react.dev/blog/2024/04/25/react-19#cleanup-functions-for-refs). With React 19, we can return a cleanup function that behaves exactly like the cleanup function of `useEffect`.
 
