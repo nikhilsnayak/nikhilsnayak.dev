@@ -9,6 +9,6 @@ export async function getTodos(): Promise<Todo[]> {
     const request = store.getAll();
 
     request.onsuccess = () => resolve(request.result as Todo[]);
-    request.onerror = () => reject('Failed to retrieve todos');
+    request.onerror = () => reject(new Error('Failed to retrieve todos', { cause: request.error }));
   });
 }

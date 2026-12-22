@@ -1,15 +1,17 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "./node_modules/turbo/schema.json",
   "tasks": {
     "dev": {
       "cache": false,
       "persistent": true
     },
     "build": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**"],
       "env": [
         "GOOGLE_API_KEY",
         "DATABASE_URL",
+        "USE_LOCAL_DB",
         "BETTER_AUTH_URL",
         "AUTH_SECRET",
         "AUTH_GITHUB_ID",
@@ -19,10 +21,8 @@
       ]
     },
     "lint": {
-      "cache": true
+      "outputs": [".next/types/**", "next-env.d.ts"]
     },
-    "format:check": {
-      "cache": true
-    }
+    "fmt:check": {}
   }
 }

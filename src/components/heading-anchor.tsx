@@ -10,12 +10,10 @@ export function HeadingAnchor({ slug, label }: { slug: string; label: string }) 
       aria-label={`Link to ${label}`}
       onClick={() => {
         const url = `${window.location.origin}${window.location.pathname}#${slug}`;
-        const copied = navigator.clipboard?.writeText(url);
-        if (copied)
-          void copied.then(
-            () => toast.success('Link copied'),
-            () => {},
-          );
+        void navigator.clipboard?.writeText(url).then(
+          () => toast.success('Link copied'),
+          () => {},
+        );
       }}
     />
   );

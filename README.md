@@ -11,7 +11,7 @@
 - **Database**: [Neon](https://neon.tech/home) in production, local [Postgres](https://www.postgresql.org/) via Docker in development
 - **ORM**: [Drizzle ORM](https://orm.drizzle.team/)
 - **Auth**: [Better Auth](https://www.better-auth.com/)
-- **Linting & Formatting**: [oxlint](https://oxc.rs/docs/guide/usage/linter) & [oxfmt](https://oxc.rs/docs/guide/usage/formatter)
+- **Linting & Formatting**: [bun lint](https://bun.com/docs/lint) & [bun fmt](https://bun.com/docs/format)
 - **Deployment**: [Vercel](https://vercel.com)
 - **Analytics**: [Vercel Analytics](https://vercel.com/analytics)
 

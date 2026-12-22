@@ -4,7 +4,7 @@ import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button, buttonVariants } from '~/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardAction } from '~/components/ui/card';
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Spinner } from '~/components/ui/spinner';
 
 const feedUrl = 'https://effective-rsc-streaming-feed.vercel.app';

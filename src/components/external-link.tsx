@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import { detailEase } from '~/lib/motion';
 

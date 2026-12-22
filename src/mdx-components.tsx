@@ -6,9 +6,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   cloneElement,
+  type ComponentProps,
   createElement,
   Fragment,
-  type ComponentProps,
   type PropsWithChildren,
   type ReactElement,
 } from 'react';
@@ -35,7 +35,7 @@ function CustomLink({ href, ...props }: ComponentProps<'a'>) {
 
   if (href?.startsWith('#')) {
     return (
-      // oxlint-disable-next-line jsx-a11y/anchor-has-content
+      // eslint-disable-next-line jsx-a11y/anchor-has-content
       <a {...props} href={href} className={cn('text-link', props.className)} />
     );
   }
@@ -218,6 +218,7 @@ function Preview({ children }: PropsWithChildren) {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/require-await -- Next.js requires 'use cache' functions to be async.
 async function Tweet(props: TweetProps) {
   'use cache';
   cacheLife('max');

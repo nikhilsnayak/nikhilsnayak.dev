@@ -21,8 +21,8 @@ export const getDBConnection = (function () {
         resolve(dbInstance);
       };
 
-      request.onerror = (event: Event) =>
-        reject(new Error('Error opening IndexedDB: ' + (event.target as IDBOpenDBRequest).error));
+      request.onerror = () =>
+        reject(new Error('Error opening IndexedDB', { cause: request.error }));
     });
   }
 

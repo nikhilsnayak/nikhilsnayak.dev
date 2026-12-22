@@ -1,4 +1,4 @@
-/* oxlint-disable next/no-img-element -- ImageResponse needs native img elements to embed raster assets. */
+/* eslint-disable @next/next/no-img-element -- ImageResponse needs native img elements to embed raster assets. */
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
 

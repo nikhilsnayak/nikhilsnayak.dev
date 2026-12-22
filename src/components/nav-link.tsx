@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
-import { useRef, ViewTransition, type ComponentPropsWithoutRef } from 'react';
+import { type ComponentPropsWithoutRef, useRef, ViewTransition } from 'react';
 
 import { cn } from '~/lib/utils';
 

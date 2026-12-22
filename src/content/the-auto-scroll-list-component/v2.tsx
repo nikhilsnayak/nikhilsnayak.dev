@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, type ComponentProps } from 'react';
+import { type ComponentProps, useCallback, useState } from 'react';
 
 import { cn } from '~/lib/utils';
 

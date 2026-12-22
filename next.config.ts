@@ -3,14 +3,13 @@ import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return [
+  rewrites: () =>
+    Promise.resolve([
       {
         source: '/blogs/:slug*',
         destination: '/blog/:slug*',
       },
-    ];
-  },
+    ]),
   logging: {
     fetches: {
       fullUrl: true,
@@ -40,7 +39,6 @@ const nextConfig: NextConfig = {
     // The validation worker cannot resolve client modules behind dynamic server imports.
     devValidationWorker: false,
     inlineCss: true,
-    cachedNavigations: true,
     dynamicOnHover: true,
     prepareNavigation: true,
     transitionIndicator: true,

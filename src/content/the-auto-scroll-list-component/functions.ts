@@ -1,5 +1,6 @@
 'use server';
 
+// eslint-disable-next-line @typescript-eslint/require-await -- Next.js requires server actions to be async.
 export async function continueConversation(query: string) {
   function getRandomText() {
     const length = Math.floor(Math.random() * 5) + 1;

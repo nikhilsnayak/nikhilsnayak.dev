@@ -1,11 +1,7 @@
 {
   "editor.codeActionsOnSave": {
-    "source.fixAll.oxc": "always",
     "source.removeUnusedImports": "always"
   },
-  "oxc.fmt.configPath": "oxfmt.config.ts",
-  "editor.defaultFormatter": "oxc.oxc-vscode",
-  "editor.formatOnSave": true,
   "workbench.editor.customLabels.patterns": {
     "**/app/**/page.tsx": "${dirname} - page.tsx",
     "**/app/**/layout.tsx": "${dirname} - layout.tsx",

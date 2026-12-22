@@ -270,7 +270,7 @@ So how do we achieve this? Let's enhance the example from plain text to a genera
 ```tsx filename="app/page.tsx" lineNumbers
 'use client';
 
-import { useState, useTransition, type FormEvent, type ReactNode } from 'react';
+import { type FormEvent, type ReactNode, useState, useTransition } from 'react';
 
 import { continueConversation } from './actions';
 
@@ -352,8 +352,9 @@ Once we receive the RSC payload from the server action, we update the UI. And th
 'use server';
 
 import { Suspense } from 'react';
-import { Spinner } from '@/components/spinner';
 import Markdown from 'react-markdown';
+
+import { Spinner } from '@/components/spinner';
 
 import { askAI, getStockPrice } from './ai';
 import type { Message } from './page';

@@ -6,7 +6,7 @@ import { cn } from '~/lib/utils';
 
 function Label({ className, ...props }: React.ComponentProps<'label'>) {
   return (
-    // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- Consumers provide htmlFor or aria-labelledby for composite controls.
+    // eslint-disable-next-line jsx-a11y/label-has-associated-control -- Consumers provide htmlFor or aria-labelledby for composite controls.
     <label
       data-slot='label'
       className={cn(

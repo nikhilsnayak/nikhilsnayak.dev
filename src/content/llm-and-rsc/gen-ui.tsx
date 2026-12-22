@@ -1,6 +1,6 @@
 'use client';
 
-import { SubmitEventHandler, useState, useTransition, type ReactNode } from 'react';
+import { type ReactNode, SubmitEventHandler, useState, useTransition } from 'react';
 
 import { continueConversation } from './functions';
 

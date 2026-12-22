@@ -1,10 +1,10 @@
 'use client';
 
-/* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The overflowing code region needs keyboard focus for horizontal scrolling. */
+/* eslint-disable jsx-a11y/no-noninteractive-tabindex -- The overflowing code region needs keyboard focus for horizontal scrolling. */
 
 import { Check, Copy } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { useCopyToClipboard } from '~/hooks/use-copy-to-clipboard';
 import { detailEase } from '~/lib/motion';
@@ -105,7 +105,7 @@ export function CodeFrame({
         <pre
           ref={viewport}
           tabIndex={0}
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The scrollable <pre> must stay a <pre>; role=region names it for screen readers.
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- The scrollable <pre> must stay a <pre>; role=region names it for screen readers.
           role='region'
           aria-label={filename ? `Code: ${filename}` : 'Code block'}
           className='focus-ring m-0 scrollbar-thin [scrollbar-color:var(--border)_transparent] overflow-x-auto rounded-none border-0 bg-transparent p-0 -outline-offset-2 print:overflow-visible print:whitespace-pre-wrap'

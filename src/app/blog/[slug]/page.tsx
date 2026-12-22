@@ -1,5 +1,6 @@
 import './prose.css';
 import { ArrowLeft } from 'lucide-react';
+import type { MDXModule } from 'mdx/types';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -75,7 +76,7 @@ export default async function BlogPage({ params }: PageProps<'/blog/[slug]'>) {
 
   const metadata = await getPostMetadataBySlug(slug);
   if (!metadata) notFound();
-  const { default: Post } = await import(`~/content/${slug}/post.mdx`);
+  const { default: Post } = (await import(`~/content/${slug}/post.mdx`)) as MDXModule;
 
   const { publishedAt, updatedAt, summary, title } = metadata;
   const lastModified = updatedAt ?? publishedAt;

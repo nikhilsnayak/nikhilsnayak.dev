@@ -1,0 +1,14 @@
+[lint]
+typeAware = true
+typeCheck = true
+
+[lint.categories]
+correctness = "error"
+
+[fmt]
+printWidth = 100
+singleQuote = true
+jsxSingleQuote = true
+sortImports = true
+sortTailwindcss = { functions = [] }
+sortPackageJson = true
