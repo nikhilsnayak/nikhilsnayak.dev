@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense, ViewTransition } from 'react';
 
@@ -43,6 +44,14 @@ export default async function BlogsPage() {
 
   return (
     <section className='grid gap-16 xl:grid-cols-[30rem_minmax(0,44rem)] xl:justify-between'>
+      <Image
+        src='/battleworld/still-wide.webp'
+        alt=''
+        width={1440}
+        height={810}
+        unoptimized
+        className='horizon pointer-events-none fixed bottom-0 left-0 -z-1 hidden w-[72vw] max-w-none xl:block print:hidden forced-colors:hidden'
+      />
       <header className='max-w-176 xl:sticky xl:top-16 xl:self-start'>
         <div className='mb-5 flex items-baseline justify-between gap-4'>
           <h1 className='text-4xl font-medium tracking-tight sm:text-5xl'>

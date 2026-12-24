@@ -152,6 +152,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                   </div>
                   <p className='text-muted-foreground order-3 col-span-2 text-xs leading-5 italic'>
                     design inspired by <span className='whitespace-nowrap'>Nothing OS</span>
+                    <br />
+                    Einar Rig (CC-BY) Blender Foundation |{' '}
+                    <ExternalLink href='https://studio.blender.org' className='text-link'>
+                      studio.blender.org
+                    </ExternalLink>
                   </p>
                   <div className='col-span-2 flex items-center gap-2 justify-self-end sm:col-span-1'>
                     <ThemeToggle />

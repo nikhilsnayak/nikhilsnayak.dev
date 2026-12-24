@@ -108,7 +108,10 @@
   --foreground: oklch(0.147 0 0);
 }
 
-.dark {
+/* The homepage ends in the dark in both themes. */
+.dark,
+body:has([data-story]) footer {
+  color: var(--foreground);
   --background: oklch(0 0 0);
   --foreground: oklch(0.946105 0 0);
   --card: oklch(0.196601 0.003967 286.029186);
@@ -174,6 +177,58 @@
     color-mix(in oklch, oklch(0.74 0.075 78) 20%, transparent) 66%,
     transparent 72%
   );
+}
+
+.still-picture {
+  @variant words-beside {
+    object-position: right;
+    mask-image: linear-gradient(to right, transparent 8%, black 62%);
+  }
+}
+
+.horizon {
+  mask-image: linear-gradient(to right, oklch(0 0 0 / 0.55) 32%, transparent 60%);
+}
+
+[data-story] {
+  --muted-foreground: oklch(0.3 0 0);
+}
+
+.dark [data-story],
+[data-story] .dark {
+  --muted-foreground: oklch(0.82 0 0);
+}
+
+footer {
+  position: relative;
+}
+
+footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklch, var(--background) 92%, transparent) 2.5rem
+  );
+}
+
+:is(.dark, body:has([data-story])) footer::before {
+  top: -2rem;
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklch, var(--background) 38%, transparent) 4rem,
+    color-mix(in oklch, var(--background) 72%, transparent)
+  );
+
+  @variant words-beside {
+    background: linear-gradient(
+      transparent,
+      color-mix(in oklch, var(--background) 82%, transparent) 4rem
+    );
+  }
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -387,19 +442,6 @@ html {
   .page-background::before,
   .page-background::after {
     display: none;
-  }
-}
-
-.portrait-mask {
-  mask-image: linear-gradient(to bottom, oklch(0 0 0) 45%, transparent 95%);
-}
-
-@media (min-width: 640px) {
-  .portrait-mask {
-    mask-image:
-      linear-gradient(to right, transparent, oklch(0 0 0) 45%),
-      linear-gradient(to bottom, oklch(0 0 0) 65%, transparent);
-    mask-composite: intersect;
   }
 }
 
