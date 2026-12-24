@@ -8,10 +8,13 @@ import { useMediaQuery } from '~/hooks/use-media-query';
 
 import { useMoment } from '../components/story';
 import { type Detail, REDUCED_MOTION, type Shape, useDetail, useShape } from '../use-screen';
+import { type Files, openFiles } from './assets/load-assets';
 import { LiveScene } from './live-scene';
 
 const MAX_PIXEL_RATIO = { full: 1.75, half: 2 };
 const SOFTWARE_RENDERERS = /swiftshader|llvmpipe|basic render/i;
+
+const adapter = globalThis.navigator?.gpu?.requestAdapter();
 
 function hasGraphicsCard() {
   const context = document.createElement('canvas').getContext('webgl2');
@@ -26,7 +29,7 @@ function hasGraphicsCard() {
 
 async function createRenderer({ canvas }: DefaultRendererProps) {
   // Older Android phones only offer a reduced WebGPU, where three.js writes invalid shadow shaders.
-  const hasFullWebGPU = Boolean(await navigator.gpu?.requestAdapter());
+  const hasFullWebGPU = Boolean(await adapter);
   const renderer = new WebGPURenderer({
     canvas: canvas as HTMLCanvasElement,
     antialias: false,
@@ -39,10 +42,25 @@ async function createRenderer({ canvas }: DefaultRendererProps) {
   return renderer;
 }
 
+function createStory(shape: Shape, detail: Detail) {
+  let files: Files | undefined;
+  const openFilesOnce = () => (files ??= openFiles(shape, detail));
+
+  return {
+    openFiles: openFilesOnce,
+    createRenderer: (props: DefaultRendererProps) => {
+      // Any earlier, and the last script of React Three Fiber would queue behind these downloads.
+      openFilesOnce();
+      return createRenderer(props);
+    },
+  };
+}
+
 function StoryCanvas({ shape, detail }: { shape: Shape; detail: Detail }) {
   const [canDraw] = useState(hasGraphicsCard);
   if (!canDraw) throw new Error('No graphics card to draw the story with');
 
+  const [story] = useState(() => createStory(shape, detail));
   const moment = useMoment();
   const isStill = useMediaQuery(REDUCED_MOTION) ?? false;
   const [isDrawn, setIsDrawn] = useState(false);
@@ -50,7 +68,7 @@ function StoryCanvas({ shape, detail }: { shape: Shape; detail: Detail }) {
   return (
     <Canvas
       dpr={[1, MAX_PIXEL_RATIO[detail]]}
-      renderer={createRenderer}
+      renderer={story.createRenderer}
       frameloop='demand'
       eventSource={document.body}
       eventPrefix='client'
@@ -58,8 +76,7 @@ function StoryCanvas({ shape, detail }: { shape: Shape; detail: Detail }) {
       className='peer opacity-0 transition-opacity duration-700 data-drawn:opacity-100'
     >
       <LiveScene
-        shape={shape}
-        detail={detail}
+        openFiles={story.openFiles}
         moment={moment}
         isStill={isStill}
         onDraw={() => setIsDrawn(true)}

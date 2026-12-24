@@ -1,40 +1,61 @@
 import type { Detail, Shape } from '../../use-screen';
 
-const FOLDER = '/battleworld/live';
+const SHARP = '/battleworld/live';
+const LIGHT = `${SHARP}/light`;
 
-export const SHARED_FILES = {
-  world: `${FOLDER}/world.bin`,
-  throneModel: `${FOLDER}/hall.bin`,
-  throne: `${FOLDER}/hall.avif`,
-  throneBackground: `${FOLDER}/hallback.avif`,
-  throneDepth: `${FOLDER}/halldeep.webp`,
-};
+export type PictureKind = 'colors' | 'colorsAroundPlanet' | 'grey' | 'depths';
+export type Needed = 'first' | 'later';
+export type Picture = { light: string; sharp: string[]; kind: PictureKind; needed: Needed };
 
-export function filesForShape(shape: Shape) {
-  const folder = `${FOLDER}/${shape}`;
+const bothVersions = (file: string) => ({ light: `${LIGHT}/${file}`, sharp: `${SHARP}/${file}` });
+
+export const WORLD = bothVersions('world.bin');
+export const THRONE_MODEL = bothVersions('hall.bin');
+
+export function storyFor(shape: Shape) {
+  return `${SHARP}/${shape}.bin`;
+}
+
+export function picturesFor(shape: Shape, detail: Detail) {
+  const inOnePart = (name: string, size = detail) => [`${SHARP}/${size}/${name}.avif`];
+  const inQuarters = (name: string) =>
+    detail === 'full'
+      ? [1, 2, 3, 4].map((part) => `${SHARP}/full/${name}-${part}.avif`)
+      : inOnePart(name);
+  const flight = (
+    name: string,
+    kind: PictureKind,
+    needed: Needed,
+    sharp = inOnePart(name),
+  ): Picture => ({ light: `${LIGHT}/${name}.avif`, sharp, kind, needed });
+  const ending = (file: string, kind: PictureKind): Picture => ({
+    light: `${LIGHT}/${file}`,
+    sharp: [`${SHARP}/${file}`],
+    kind,
+    needed: 'later',
+  });
+
   return {
-    story: `${folder}.bin`,
-    cabin: `${folder}/cabin.avif`,
-    cabinBackground: `${folder}/cabinback.avif`,
-    cabinDepth: `${folder}/cabindeep.webp`,
-    lids: `${folder}/lids.avif`,
+    atlas: flight('atlas', 'colors', 'first', inQuarters('atlas')),
+    podcolor: flight('podcolor', 'colors', 'first', inQuarters('podcolor')),
+    podnormal: flight('podnormal', 'colors', 'first', inOnePart('podnormal', 'half')),
+    podsurface: flight('podsurface', 'colors', 'first', inOnePart('podsurface', 'half')),
+    podglow: flight('podglow', 'colors', 'first'),
+    mantle: flight('mantle', 'colorsAroundPlanet', 'first'),
+    veils: flight('veils', 'colorsAroundPlanet', 'first'),
+    gloss: flight('gloss', 'grey', 'first'),
+    site: flight('site', 'colors', 'later', inQuarters('site')),
+    trench: flight('trench', 'colors', 'later'),
+    glass: flight('glass', 'colors', 'later'),
+    embers: flight('embers', 'grey', 'later'),
+    cabin: ending(`${shape}/cabin.avif`, 'colors'),
+    cabinBackground: ending(`${shape}/cabinback.avif`, 'colors'),
+    cabinDepth: ending(`${shape}/cabindeep.webp`, 'depths'),
+    lids: ending(`${shape}/lids.avif`, 'colors'),
+    throne: ending('hall.avif', 'colors'),
+    throneBackground: ending('hallback.avif', 'colors'),
+    throneDepth: ending('halldeep.webp', 'depths'),
   };
 }
 
-export function filesForDetail(detail: Detail) {
-  const folder = `${FOLDER}/${detail}`;
-  return {
-    atlas: `${folder}/atlas.avif`,
-    podcolor: `${folder}/podcolor.avif`,
-    podnormal: `${folder}/podnormal.avif`,
-    site: `${folder}/site.avif`,
-    trench: `${folder}/trench.avif`,
-    podsurface: `${folder}/podsurface.avif`,
-    podglow: `${folder}/podglow.avif`,
-    glass: `${folder}/glass.avif`,
-    gloss: `${folder}/gloss.avif`,
-    veils: `${folder}/veils.avif`,
-    mantle: `${folder}/mantle.avif`,
-    embers: `${folder}/embers.avif`,
-  };
-}
+export type PictureName = keyof ReturnType<typeof picturesFor>;

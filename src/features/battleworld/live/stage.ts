@@ -1,9 +1,8 @@
 import { Scene, type WebGPURenderer } from 'three/webgpu';
 
-import { LAST_MOMENT, shareTakenOver } from '../timeline';
-import type { Detail, Shape } from '../use-screen';
+import { LAST_MOMENT, progress, shareTakenOver } from '../timeline';
 import { createAdaptiveSharpness } from './adaptive-sharpness';
-import { type Assets, loadAssets } from './assets/load-assets';
+import { type Assets, type Files, loadAssets } from './assets/load-assets';
 import { createComposition } from './composition';
 import { createCrash } from './crash/crash';
 import { createFlightCamera } from './flight-camera';
@@ -24,8 +23,18 @@ const REHEARSED_MOMENTS = {
   enteringCabin: 2.45,
   ending: LAST_MOMENT,
 };
+const ANY_SCREEN: Instant['screen'] = {
+  width: 16,
+  height: 9,
+  pixelRatio: 1,
+  areWordsBeside: false,
+  theme: 'dark',
+  pointer: { x: 0, y: 0 },
+};
 const LONGEST_STEP_SECONDS = 0.1;
 const NEAR_OPENING_UNTIL = 0.5;
+const SAME_AS_PICTURE_UNTIL = 0.005;
+const STILL_AFTER_MS = 150;
 
 function createStage(assets: Assets, renderer: WebGPURenderer) {
   const frames = createFrames(assets);
@@ -34,7 +43,7 @@ function createStage(assets: Assets, renderer: WebGPURenderer) {
   const flightCamera = createFlightCamera(assets);
   const lights = createLights(assets);
   const planet = createPlanet(assets, shading, lights.sun);
-  const pod = createPod(assets, shading, renderer);
+  const pod = createPod(assets, shading);
   const crash = createCrash(assets, shading, flightCamera.camera);
   const throneRoom = createThroneRoom(assets);
   const blade = createBlade(assets.shape);
@@ -63,36 +72,91 @@ function createStage(assets: Assets, renderer: WebGPURenderer) {
   });
 
   const sharpness = createAdaptiveSharpness();
-  const rehearsalsLeft = Object.values(REHEARSED_MOMENTS);
+  const momentsToCompile = Object.values(REHEARSED_MOMENTS);
+  const rehearsals: number[] = [];
   let time = 0;
   let startedNearOpening: boolean | undefined;
-  let isRehearsed = false;
+  const firstDraw = Promise.withResolvers<void>();
+  let phase: 'notDrawn' | 'drawing' | 'covered' | 'ready' = 'notDrawn';
+  let lastMovedAt = 0;
+  let lastMoment = 0;
+  let isNextSwapped = false;
 
-  const show = (instant: Instant) => {
+  const place = (instant: Instant) => {
     time += instant.delta;
     const frame = frames.at(instant, time);
     updateFrameUniforms(frame);
     flightCamera.update(frame);
     for (const part of parts) part.update(frame);
+  };
+
+  const show = (instant: Instant) => {
+    place(instant);
     composition.render();
   };
 
+  const compile = (moment: number, signal: AbortSignal) => {
+    place({ moment, delta: 0, screen: ANY_SCREEN });
+    return composition.compile(signal);
+  };
+
+  const noticeMovement = (moment: number) => {
+    const isTakingOver = shareTakenOver(time) < 1;
+    const hasMoved = Math.abs(moment - lastMoment) > 0.0001;
+    if (isTakingOver || hasMoved) lastMovedAt = performance.now();
+    lastMoment = moment;
+  };
+
+  const isStill = () => performance.now() - lastMovedAt > STILL_AFTER_MS;
+
+  const untilStill = async () => {
+    do {
+      await new Promise(requestAnimationFrame);
+    } while (!isStill());
+  };
+
   return {
-    compile: (signal: AbortSignal) => composition.compile(signal),
-    rehearse(screen: Instant['screen']): 'rehearsing' | 'ready' {
-      if (isRehearsed) return 'ready';
-
-      const moment = rehearsalsLeft.shift();
-      if (moment === undefined) return 'rehearsing';
-
-      show({ moment, delta: 0, screen });
-      if (rehearsalsLeft.length === 0) {
+    compile,
+    async compileRest(signal: AbortSignal) {
+      await firstDraw.promise;
+      while (momentsToCompile.length > 0) {
+        const [moment] = momentsToCompile;
+        await compileInTurn(renderer, () => compile(moment, signal));
+        signal.throwIfAborted();
+        rehearsals.push(moment);
+        momentsToCompile.shift();
+      }
+    },
+    async sharpen(signal: AbortSignal) {
+      await firstDraw.promise;
+      await assets.sharpen({
+        signal,
+        untilStill,
+        neededNow: () => (progress(lastMoment, 'siteAppears') > 0 ? 'later' : 'first'),
+        onNextSwapped: () => {
+          isNextSwapped = true;
+        },
+      });
+    },
+    getReady({ moment, screen }: Pick<Instant, 'moment' | 'screen'>): 'preparing' | 'ready' {
+      if (phase === 'notDrawn') {
+        phase = 'drawing';
+        show({ moment, delta: 0, screen });
         const finish = () => {
-          isRehearsed = true;
+          phase = 'covered';
+          firstDraw.resolve();
         };
         composition.waitUntilDrawn().then(finish, finish);
       }
-      return 'rehearsing';
+      if (phase === 'drawing') return 'preparing';
+
+      const isPictureEnough = moment < SAME_AS_PICTURE_UNTIL && !isNextSwapped;
+      if (!isPictureEnough) phase = 'ready';
+      if (phase === 'ready') return 'ready';
+
+      const rehearsed = rehearsals.shift();
+      if (rehearsed !== undefined) show({ moment: rehearsed, delta: 0, screen });
+      return 'preparing';
     },
     draw(instant: Instant) {
       const delta = Math.min(instant.delta, LONGEST_STEP_SECONDS);
@@ -102,7 +166,9 @@ function createStage(assets: Assets, renderer: WebGPURenderer) {
       const isStandingStill = delta === 0;
       startedNearOpening ??= !isStandingStill && instant.moment < NEAR_OPENING_UNTIL;
       const flown = startedNearOpening && !isStandingStill ? shareTakenOver(time) : 1;
-      show({ ...instant, moment: instant.moment * flown, delta });
+      const moment = instant.moment * flown;
+      if (!isStandingStill) noticeMovement(moment);
+      show({ ...instant, moment, delta });
     },
   };
 }
@@ -121,32 +187,37 @@ function untilOthersCompiled(renderer: WebGPURenderer) {
   return mayNeverFinish ? Promise.resolve() : finished;
 }
 
+function compileInTurn(renderer: WebGPURenderer, compile: () => Promise<void>) {
+  // three.js reports errors for the whole page, so an abandoned canvas has to finish failing first.
+  const compiled = untilOthersCompiled(renderer).then(compile);
+  lastCompile = { renderer, finished: compiled.catch(() => {}) };
+  return compiled;
+}
+
 export async function loadStage({
-  shape,
-  detail,
+  files,
   renderer,
+  momentNow,
   signal,
   onFailure,
 }: {
-  shape: Shape;
-  detail: Detail;
+  files: Files;
   renderer: WebGPURenderer;
+  momentNow: () => number;
   signal: AbortSignal;
   onFailure: (error: Error) => void;
 }) {
   reportLostGraphics(renderer, onFailure);
-  const assets = await loadAssets(shape, detail, renderer, signal);
+  const assets = await loadAssets(files, renderer);
+  signal.throwIfAborted();
   const stage = createStage(assets, renderer);
 
-  // three.js reports errors for the whole page, so an abandoned canvas has to finish failing first.
-  const compiled = untilOthersCompiled(renderer).then(() => {
+  const compiled = compileInTurn(renderer, () => {
     signal.throwIfAborted();
     reportLoggedErrors(onFailure);
-    return stage.compile(signal);
+    return stage.compile(momentNow(), signal);
   });
-  lastCompile = { renderer, finished: compiled.catch(() => {}) };
-
-  await compiled;
+  await Promise.all([compiled, assets.fillPictures(signal)]);
   signal.throwIfAborted();
   return stage;
 }

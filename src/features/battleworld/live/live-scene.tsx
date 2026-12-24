@@ -7,20 +7,19 @@ import { useEffect, useState } from 'react';
 
 import { useMediaQuery } from '~/hooks/use-media-query';
 
-import { type Detail, HAS_MOUSE, type Shape, WORDS_BESIDE } from '../use-screen';
+import { HAS_MOUSE, WORDS_BESIDE } from '../use-screen';
+import type { Files } from './assets/load-assets';
 import { loadStage, type Stage } from './stage';
 
 const SCREEN_CENTRE = { x: 0, y: 0 };
 
 export function LiveScene({
-  shape,
-  detail,
+  openFiles,
   moment,
   isStill,
   onDraw,
 }: {
-  shape: Shape;
-  detail: Detail;
+  openFiles: () => Files;
   moment: MotionValue<number>;
   isStill: boolean;
   onDraw: () => void;
@@ -34,17 +33,26 @@ export function LiveScene({
   const [stage, setStage] = useState<Stage>();
 
   useEffect(() => {
-    if (stage) return;
     const leaving = new AbortController();
     const { signal } = leaving;
-    loadStage({ shape, detail, renderer, signal, onFailure: setError }).then(
-      setStage,
-      (error: Error) => {
+    if (stage) {
+      Promise.all([stage.compileRest(signal), stage.sharpen(signal)]).then(
+        () => invalidate(),
+        () => {},
+      );
+    } else {
+      loadStage({
+        files: openFiles(),
+        renderer,
+        momentNow: () => moment.get(),
+        signal,
+        onFailure: setError,
+      }).then(setStage, (error: Error) => {
         if (!signal.aborted) setError(error);
-      },
-    );
+      });
+    }
     return () => leaving.abort();
-  }, [stage, shape, detail, renderer, setError]);
+  }, [stage, openFiles, renderer, moment, invalidate, setError]);
 
   useFrame(
     ({ size, viewport, pointer }, secondsSinceLastFrame) => {
@@ -59,7 +67,7 @@ export function LiveScene({
         pointer: hasMouse ? pointer : SCREEN_CENTRE,
       } as const;
 
-      if (stage.rehearse(screen) === 'rehearsing') {
+      if (stage.getReady({ moment: moment.get(), screen }) === 'preparing') {
         invalidate();
         return;
       }

@@ -20,13 +20,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import {
-  DoubleSide,
-  Group,
-  MeshBasicNodeMaterial,
-  MeshStandardNodeMaterial,
-  type WebGPURenderer,
-} from 'three/webgpu';
+import { DoubleSide, Group, MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 
 import { progress } from '../../timeline';
 import type { Assets } from '../assets/load-assets';
@@ -84,7 +78,6 @@ function createHullMaterial(
   shading: Shading,
   damage: Damage,
   picture: CabinPicture,
-  renderer: WebGPURenderer,
 ) {
   const { textures, story } = assets;
   const paint = texture(textures.podcolor, uvFromTop()).rgb;
@@ -94,7 +87,7 @@ function createHullMaterial(
   const metalness = surface.b;
 
   const material = new MeshStandardNodeMaterial({ side: DoubleSide });
-  material.envMap = createReflections(renderer);
+  material.envMap = createReflections(assets);
 
   material.positionNode = Fn(() => {
     const normalTurn = attribute<'vec3'>('normalTurn', 'vec3');
@@ -151,14 +144,9 @@ function placeOn(object: Group, { position, rotation }: Placement, size: number)
   object.scale.setScalar(size);
 }
 
-export function createHull(
-  assets: Assets,
-  shading: Shading,
-  picture: CabinPicture,
-  renderer: WebGPURenderer,
-) {
+export function createHull(assets: Assets, shading: Shading, picture: CabinPicture) {
   const damage = createDamage();
-  const hullMaterial = createHullMaterial(assets, shading, damage, picture, renderer);
+  const hullMaterial = createHullMaterial(assets, shading, damage, picture);
   const cabinMaterial = createCabinMaterial(picture);
   const depthMaterial = createDepthMaterial();
 

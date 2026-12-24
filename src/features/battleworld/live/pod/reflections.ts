@@ -1,27 +1,48 @@
-import { mix, mx_fractal_noise_float, normalize, positionLocal, smoothstep, vec3 } from 'three/tsl';
 import {
-  BackSide,
-  Mesh,
-  MeshBasicNodeMaterial,
-  PMREMGenerator,
-  Scene,
-  SphereGeometry,
-  type WebGPURenderer,
+  CubeTexture,
+  DataTexture,
+  DataUtils,
+  HalfFloatType,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  RGBAFormat,
 } from 'three/webgpu';
 
-export function createReflections(renderer: WebGPURenderer) {
-  const clouds = mx_fractal_noise_float(normalize(positionLocal).mul(1.7), 4);
-  const material = new MeshBasicNodeMaterial({ side: BackSide });
-  material.colorNode = mix(
-    vec3(0.004, 0.005, 0.007),
-    vec3(0.16, 0.19, 0.24),
-    smoothstep(-0.2, 0.35, clouds),
-  );
-  const surroundings = new Scene();
-  surroundings.add(new Mesh(new SphereGeometry(5, 32, 16), material));
+import type { Assets } from '../assets/load-assets';
 
-  const generator = new PMREMGenerator(renderer);
-  const { texture } = generator.fromScene(surroundings, 0.02);
-  generator.dispose();
-  return texture;
+const DARK = [0.004, 0.005, 0.007];
+const CLOUD = [0.16, 0.19, 0.24];
+const SHARPEST_SIZE = 64;
+const ROUGHER_SIZES = [32, 16, 8, 4, 2, 1];
+
+export function createReflections({ world }: Assets) {
+  const steps = world.bytes('reflections');
+  let next = 0;
+  let cloudShare = 0;
+
+  const readSide = (size: number) => {
+    const pixels = new Uint16Array(size * size * 4);
+    for (let pixel = 0; pixel < pixels.length; pixel += 4) {
+      cloudShare = (cloudShare + steps[next++]) % 256;
+      DARK.forEach((dark, channel) => {
+        const light = dark + (CLOUD[channel] - dark) * (cloudShare / 255);
+        pixels[pixel + channel] = DataUtils.toHalfFloat(light);
+      });
+      pixels[pixel + 3] = DataUtils.toHalfFloat(1);
+    }
+    return new DataTexture(pixels, size, size, RGBAFormat, HalfFloatType);
+  };
+  const readSides = (size: number) => Array.from({ length: 6 }, () => readSide(size));
+
+  const reflections = new CubeTexture(readSides(SHARPEST_SIZE));
+  reflections.mipmaps = ROUGHER_SIZES.map((size) => new CubeTexture(readSides(size)));
+  reflections.format = RGBAFormat;
+  reflections.type = HalfFloatType;
+  reflections.magFilter = LinearFilter;
+  reflections.minFilter = LinearMipmapLinearFilter;
+  reflections.generateMipmaps = false;
+  // Already blurred per roughness, so three.js doesn't have to.
+  reflections.isPMREMTexture = true;
+  reflections.needsUpdate = true;
+  return reflections;
 }

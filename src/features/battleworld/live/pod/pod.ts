@@ -1,4 +1,4 @@
-import { Group, type WebGPURenderer } from 'three/webgpu';
+import { Group } from 'three/webgpu';
 
 import type { Assets } from '../assets/load-assets';
 import type { Frame, ScenePart } from '../frame';
@@ -12,9 +12,9 @@ import { createJet } from './jet';
 import { createPilot } from './pilot';
 import { createPlasma } from './plasma';
 
-export function createPod(assets: Assets, shading: Shading, renderer: WebGPURenderer) {
+export function createPod(assets: Assets, shading: Shading) {
   const picture = createCabinPicture(assets);
-  const hull = createHull(assets, shading, picture, renderer);
+  const hull = createHull(assets, shading, picture);
   const pilot = createPilot(assets, picture);
   const jet = createJet(shading);
   const glass = createGlass(assets, shading);

@@ -83,20 +83,34 @@ function openContainer<Meta>(buffer: ArrayBuffer) {
     );
   };
 
-  const geometry = (name: string, attributes: string[] = []) => {
-    const target = new BufferGeometry();
-    for (const attribute of ['position', ...attributes]) {
+  const fill = (target: BufferGeometry, name: string, attributes: string[]) => {
+    for (const attribute of attributes) {
       const { data, columns } = table(`${name}.${attribute}`);
       target.setAttribute(attribute, new BufferAttribute(data, columns));
     }
     target.setIndex(new BufferAttribute(readIndex(`${name}.index`), 1));
+  };
+
+  const geometries = new Map<string, BufferGeometry>();
+
+  const geometry = (name: string, attributes: string[] = []) => {
+    const target = new BufferGeometry();
+    fill(target, name, ['position', ...attributes]);
+    geometries.set(name, target);
     return target;
   };
 
-  return { meta, bytes, table, rows, geometry };
+  const has = (name: string) => name in streams;
+
+  const refill = (name: string, target: BufferGeometry) => {
+    target.dispose();
+    fill(target, name, Object.keys(target.attributes));
+  };
+
+  return { meta, bytes, table, rows, geometry, geometries, has, refill };
 }
 
-export async function loadContainer<Meta>(file: string, signal: AbortSignal) {
+export async function loadContainer<Meta>(file: string, signal?: AbortSignal) {
   const [response] = await Promise.all([fetch(file, { signal }), MeshoptDecoder.ready]);
   if (!response.ok || !response.body) throw new Error(`Could not load ${file}`);
 

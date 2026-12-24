@@ -86,10 +86,10 @@ export function createComposition({
 
   return {
     async compile(signal: AbortSignal) {
-      for (const scenePass of [worldPass, mistPass, thronePass]) {
-        signal.throwIfAborted();
-        await scenePass.compileAsync(renderer);
-      }
+      signal.throwIfAborted();
+      await Promise.all(
+        [worldPass, mistPass, thronePass].map((scenePass) => scenePass.compileAsync(renderer)),
+      );
     },
     render() {
       cropToBlade();
