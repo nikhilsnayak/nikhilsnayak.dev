@@ -139,7 +139,50 @@
   --css-entity: oklch(0.76469 0.163333 69.507987);
 }
 
+.wheels {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    oklch(0 0 0 / 0.22) 24%,
+    oklch(0 0 0) 32%,
+    oklch(0 0 0) 68%,
+    oklch(0 0 0 / 0.22) 76%,
+    transparent
+  );
+}
+
+.gold-rail {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    100deg,
+    #4a3014,
+    #b98d4c 12%,
+    #fff6dc 24%,
+    #c59a58 34%,
+    #7a5427 52%,
+    #d9b779 66%,
+    #fffaea 74%,
+    #b98d4c 84%,
+    #4a3014
+  );
+}
+
+.wheel-face {
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklch, oklch(0.74 0.075 78) 20%, transparent) 66%,
+    transparent 72%
+  );
+}
+
 @custom-variant dark (&:is(.dark *));
+
+@custom-variant words-beside {
+  @media (min-width: 1280px) and (aspect-ratio > 4/5) {
+    @slot;
+  }
+}
 
 @custom-variant data-open {
   &:where([data-state='open']),
