@@ -1,9 +1,8 @@
 import { useMediaQuery } from '~/hooks/use-media-query';
 
-// globals.css has the same query, as the words-beside variant.
+// globals.css repeats these two queries.
 export const WORDS_BESIDE = '(min-width: 1280px) and (aspect-ratio > 4/5)';
-
-const TALL_SCREEN = '(aspect-ratio <= 4/5)';
+export const TALL_SCREEN = '(aspect-ratio <= 4/5)';
 
 const HALF_DETAIL_SCREEN = `${TALL_SCREEN} or (height <= 500px) or (pointer: coarse)`;
 

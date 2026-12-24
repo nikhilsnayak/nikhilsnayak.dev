@@ -95,5 +95,9 @@ export function createComposition({
       cropToBlade();
       pipeline.render();
     },
+    async waitUntilDrawn() {
+      // Reading a pixel back is the only wait for the graphics card three.js still offers.
+      await renderer.readRenderTargetPixelsAsync(worldPass.renderTarget, 0, 0, 1, 1);
+    },
   };
 }

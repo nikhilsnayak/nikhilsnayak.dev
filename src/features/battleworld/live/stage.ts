@@ -1,6 +1,6 @@
 import { Scene, type WebGPURenderer } from 'three/webgpu';
 
-import { LAST_MOMENT } from '../timeline';
+import { LAST_MOMENT, shareTakenOver } from '../timeline';
 import type { Detail, Shape } from '../use-screen';
 import { createAdaptiveSharpness } from './adaptive-sharpness';
 import { type Assets, loadAssets } from './assets/load-assets';
@@ -25,6 +25,7 @@ const REHEARSED_MOMENTS = {
   ending: LAST_MOMENT,
 };
 const LONGEST_STEP_SECONDS = 0.1;
+const NEAR_OPENING_UNTIL = 0.5;
 
 function createStage(assets: Assets, renderer: WebGPURenderer) {
   const frames = createFrames(assets);
@@ -64,6 +65,8 @@ function createStage(assets: Assets, renderer: WebGPURenderer) {
   const sharpness = createAdaptiveSharpness();
   const rehearsalsLeft = Object.values(REHEARSED_MOMENTS);
   let time = 0;
+  let startedNearOpening: boolean | undefined;
+  let isRehearsed = false;
 
   const show = (instant: Instant) => {
     time += instant.delta;
@@ -77,17 +80,29 @@ function createStage(assets: Assets, renderer: WebGPURenderer) {
   return {
     compile: (signal: AbortSignal) => composition.compile(signal),
     rehearse(screen: Instant['screen']): 'rehearsing' | 'ready' {
+      if (isRehearsed) return 'ready';
+
       const moment = rehearsalsLeft.shift();
-      if (moment === undefined) return 'ready';
+      if (moment === undefined) return 'rehearsing';
 
       show({ moment, delta: 0, screen });
+      if (rehearsalsLeft.length === 0) {
+        const finish = () => {
+          isRehearsed = true;
+        };
+        composition.waitUntilDrawn().then(finish, finish);
+      }
       return 'rehearsing';
     },
     draw(instant: Instant) {
       const delta = Math.min(instant.delta, LONGEST_STEP_SECONDS);
       sharpness.measure(delta, instant.moment);
       renderer.setPixelRatio(instant.screen.pixelRatio * sharpness.current());
-      show({ ...instant, delta });
+
+      const isStandingStill = delta === 0;
+      startedNearOpening ??= !isStandingStill && instant.moment < NEAR_OPENING_UNTIL;
+      const flown = startedNearOpening && !isStandingStill ? shareTakenOver(time) : 1;
+      show({ ...instant, moment: instant.moment * flown, delta });
     },
   };
 }

@@ -179,10 +179,51 @@ body:has([data-story]) footer {
   );
 }
 
-.still-picture {
+.opening-picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+
+  & > img {
+    --aside: 0cqw;
+    --width: max(100cqw, 100cqh * 16 / 9);
+    --height: calc(var(--width) * 9 / 16);
+    position: absolute;
+    top: calc((100cqh - var(--height)) / 2);
+    left: calc((100cqw - var(--width)) * 0.66 - var(--width) * 0.1 + var(--aside));
+    width: calc(var(--width) * 1.1);
+    max-width: none;
+    height: var(--height);
+
+    @variant words-beside {
+      --aside: 10cqw;
+    }
+
+    @media (aspect-ratio <= 4/5) {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
   @variant words-beside {
-    object-position: right;
-    mask-image: linear-gradient(to right, transparent 8%, black 62%);
+    --words-end: 32%;
+    --fade: calc(62% - var(--words-end));
+    mask-image: linear-gradient(
+      to right,
+      transparent var(--words-end),
+      oklch(0 0 0 / 0.104) calc(var(--words-end) + var(--fade) * 0.2),
+      oklch(0 0 0 / 0.352) calc(var(--words-end) + var(--fade) * 0.4),
+      oklch(0 0 0 / 0.648) calc(var(--words-end) + var(--fade) * 0.6),
+      oklch(0 0 0 / 0.896) calc(var(--words-end) + var(--fade) * 0.8),
+      black 62%
+    );
+  }
+
+  .dark & {
+    --words-end: 8%;
   }
 }
 

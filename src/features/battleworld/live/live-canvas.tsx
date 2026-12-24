@@ -54,8 +54,8 @@ function StoryCanvas({ shape, detail }: { shape: Shape; detail: Detail }) {
       frameloop='demand'
       eventSource={document.body}
       eventPrefix='client'
-      className='transition-opacity duration-700'
-      style={{ opacity: isDrawn ? 1 : 0 }}
+      data-drawn={isDrawn || undefined}
+      className='peer opacity-0 transition-opacity duration-700 data-drawn:opacity-100'
     >
       <LiveScene
         shape={shape}

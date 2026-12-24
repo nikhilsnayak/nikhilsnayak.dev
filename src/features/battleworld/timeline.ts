@@ -54,7 +54,18 @@ export function steadyProgress(moment: number, cue: Cue) {
   return Math.min(Math.max(share, 0), 1);
 }
 
-export function progress(moment: number, cue: Cue) {
-  const share = steadyProgress(moment, cue);
+function eased(share: number) {
   return share * share * (3 - 2 * share);
+}
+
+export function progress(moment: number, cue: Cue) {
+  return eased(steadyProgress(moment, cue));
+}
+
+const GLIDE_STARTS_AFTER_SECONDS = 0.8;
+const GLIDE_SECONDS = 1.6;
+
+export function shareTakenOver(time: number) {
+  const share = (time - GLIDE_STARTS_AFTER_SECONDS) / GLIDE_SECONDS;
+  return eased(Math.min(Math.max(share, 0), 1));
 }

@@ -1,6 +1,6 @@
 import { MathUtils, PerspectiveCamera, Quaternion, Vector2, Vector3 } from 'three/webgpu';
 
-import { FIRST_HIT, progress, SECOND_HIT } from '../timeline';
+import { FIRST_HIT, progress, SECOND_HIT, shareTakenOver } from '../timeline';
 import type { Assets } from './assets/load-assets';
 import type { Frame } from './frame';
 import { PLANET_RADIUS } from './planet/radius';
@@ -51,10 +51,10 @@ export function createFlightCamera({ shape }: Assets) {
     camera.setViewOffset(fullWidth, fullHeight, -left, -top, width, height);
   };
 
-  const leanWithPointer = ({ moment, delta, phase, podToWorld, screen }: Frame) => {
+  const leanWithPointer = ({ moment, delta, time, phase, podToWorld, screen }: Frame) => {
     lean.x = MathUtils.damp(lean.x, screen.pointer.x, 3, delta);
     lean.y = MathUtils.damp(lean.y, screen.pointer.y, 3, delta);
-    const strength = LEAN_STRENGTH * (1 - progress(moment, 'cameraSettles'));
+    const strength = LEAN_STRENGTH * shareTakenOver(time) * (1 - progress(moment, 'cameraSettles'));
 
     const toGround = camera.position.length() - PLANET_RADIUS;
     let toFocus = Math.max(0.3, toGround);
