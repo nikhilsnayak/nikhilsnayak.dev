@@ -89,7 +89,11 @@ export default async function BlogsPage() {
             <ul className='space-y-8'>
               {posts.map((post) => (
                 <li key={post.slug}>
-                  <Link href={`/blog/${post.slug}`} className='focus-ring group block'>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    prefetch={true}
+                    className='focus-ring group block'
+                  >
                     <ViewTransition
                       name={viewTransitionName(post.slug)}
                       default='none'

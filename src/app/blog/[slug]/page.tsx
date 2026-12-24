@@ -21,6 +21,8 @@ import { getBlogMetadata, getPostMetadataBySlug } from '~/features/blog/function
 import { BASE_URL, FEED_ALTERNATE_TYPES } from '~/lib/constants';
 import { formatDate, viewTransitionName } from '~/lib/utils';
 
+export const instant = false;
+
 export async function generateStaticParams() {
   const posts = await getBlogMetadata();
 

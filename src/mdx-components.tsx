@@ -27,7 +27,12 @@ import { cn, slugify } from '~/lib/utils';
 function CustomLink({ href, ...props }: ComponentProps<'a'>) {
   if (href?.startsWith('/')) {
     return (
-      <Link {...props} href={{ pathname: href }} className={cn('text-link', props.className)}>
+      <Link
+        {...props}
+        href={{ pathname: href }}
+        prefetch={true}
+        className={cn('text-link', props.className)}
+      >
         {props.children}
       </Link>
     );

@@ -28,6 +28,7 @@ export async function SeriesNavigation({ slug }: { slug: string }) {
         {previousPost ? (
           <Link
             href={`/blog/${previousPost.slug}`}
+            prefetch={true}
             rel='prev'
             transitionTypes={['series-prev']}
             aria-label={`Previous in series: ${previousPost.metadata.title}`}
@@ -44,6 +45,7 @@ export async function SeriesNavigation({ slug }: { slug: string }) {
         {nextPost ? (
           <Link
             href={`/blog/${nextPost.slug}`}
+            prefetch={true}
             rel='next'
             transitionTypes={['series-next']}
             aria-label={`Next in series: ${nextPost.metadata.title}`}

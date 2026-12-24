@@ -18,7 +18,11 @@ export async function RelatedPosts({ slug }: { slug: string }) {
       <ul className='space-y-5'>
         {relatedPosts.map((post) => (
           <li key={post.slug}>
-            <Link href={`/blog/${post.slug}`} className='text-link focus-ring text-sm leading-6'>
+            <Link
+              href={`/blog/${post.slug}`}
+              prefetch={true}
+              className='text-link focus-ring text-sm leading-6'
+            >
               <ViewTransition
                 name={viewTransitionName(post.slug)}
                 default='none'
