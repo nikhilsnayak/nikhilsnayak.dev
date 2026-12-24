@@ -41,7 +41,6 @@ const nextConfig: NextConfig = {
     inlineCss: true,
     dynamicOnHover: true,
     prepareNavigation: true,
-    transitionIndicator: true,
     blockingSSR: true,
     externalBrowserRuntime: true,
     useOffline: true,

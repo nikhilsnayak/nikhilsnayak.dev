@@ -81,7 +81,7 @@ export function InteractiveName() {
   return (
     <span className='relative block w-full max-w-101'>
       <span className='block opacity-85'>
-        <NameMark className='interactive-name overflow-visible' ref={svgRef} />
+        <NameMark className='interactive-name h-auto w-full overflow-visible' ref={svgRef} />
       </span>
     </span>
   );

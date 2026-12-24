@@ -7,20 +7,16 @@ import matter from 'gray-matter';
 import { cacheLife } from 'next/cache';
 
 import { db } from '~/lib/db';
+import { slugify } from '~/lib/utils';
 import { getIPHash } from '~/lib/utils/server';
 
 import { CONTENT_DIR } from '../constants';
 import { PostMetadataSchema } from '../schema';
 import type { Comment } from '../types';
 
-const ASSET_IMPORT = /\.(png|jpe?g|gif|svg|webp|avif)'/;
-const LOCAL_IMPORT = /^import\s.+\sfrom\s'\.\//;
-
-function hasLiveDemo(content: string) {
-  return content
-    .split('```')[0]
-    .split('\n')
-    .some((line) => LOCAL_IMPORT.test(line) && !ASSET_IMPORT.test(line));
+function getSections(content: string) {
+  const prose = content.replace(/^```[\s\S]*?^```/gm, '');
+  return Array.from(prose.matchAll(/^## (.+)$/gm), ([, title]) => ({ id: slugify(title), title }));
 }
 
 export async function getBlogMetadata() {
@@ -36,7 +32,10 @@ export async function getBlogMetadata() {
       const { data, content } = matter(postContent);
       const metadata = PostMetadataSchema.parse(data);
       return {
-        metadata: { ...metadata, interactive: hasLiveDemo(content) },
+        metadata: {
+          ...metadata,
+          sections: getSections(content),
+        },
         slug,
       };
     }),

@@ -67,8 +67,16 @@ html:active-view-transition-type(series-next, series-prev) {
 
 ::view-transition-group(.series-next),
 ::view-transition-group(.series-prev),
-::view-transition-group(.series-controls) {
+::view-transition-group(.series-title) {
   animation: none;
+}
+
+::view-transition-old(.series-title) {
+  animation: 120ms ease-out both fade-out;
+}
+
+::view-transition-new(.series-title) {
+  animation: 160ms ease-in 120ms both fade-in;
 }
 
 ::view-transition-old(.series-next),
@@ -109,14 +117,6 @@ html:active-view-transition-type(series-next, series-prev) {
 ::view-transition-new(.series-next),
 ::view-transition-new(.series-prev) {
   animation-name: series-in;
-}
-
-::view-transition-old(.series-controls) {
-  display: none;
-}
-
-::view-transition-new(.series-controls) {
-  animation: none;
 }
 
 @keyframes series-in {

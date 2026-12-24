@@ -42,8 +42,8 @@ export default async function BlogsPage() {
   const postsByYear = Map.groupBy(blog, (post) => post.metadata.publishedAt.getFullYear());
 
   return (
-    <section className='space-y-16'>
-      <header>
+    <section className='grid gap-16 xl:grid-cols-[30rem_minmax(0,44rem)] xl:justify-between'>
+      <header className='max-w-176 xl:sticky xl:top-16 xl:self-start'>
         <div className='mb-5 flex items-baseline justify-between gap-4'>
           <h1 className='text-4xl font-medium tracking-tight sm:text-5xl'>
             writing<span className='text-primary'>.</span>
@@ -73,7 +73,7 @@ export default async function BlogsPage() {
           </ErrorBoundary>
         </div>
       </header>
-      <div className='space-y-12'>
+      <div className='max-w-176 space-y-12'>
         {[...postsByYear.entries()].map(([year, posts]) => (
           <section
             key={year}
@@ -102,17 +102,12 @@ export default async function BlogsPage() {
                     <p className='text-muted-foreground mt-2 text-sm leading-6 text-pretty'>
                       {post.metadata.summary}
                     </p>
-                    <p className='text-muted-foreground mt-3 flex flex-wrap items-center gap-x-2 font-mono text-[11px]'>
-                      <time dateTime={post.metadata.publishedAt.toISOString()}>
-                        {formatDate(post.metadata.publishedAt)}
-                      </time>
-                      {post.metadata.interactive ? (
-                        <>
-                          <span aria-hidden='true'>·</span>
-                          <span className='text-primary'>interactive</span>
-                        </>
-                      ) : null}
-                    </p>
+                    <time
+                      className='text-muted-foreground mt-3 block font-mono text-[11px]'
+                      dateTime={post.metadata.publishedAt.toISOString()}
+                    >
+                      {formatDate(post.metadata.publishedAt)}
+                    </time>
                   </Link>
                 </li>
               ))}

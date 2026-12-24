@@ -216,7 +216,7 @@
 }
 
 @utility site-width {
-  @apply mx-auto w-[min(100%-3rem,44rem)];
+  @apply mx-auto w-[min(100%-3rem,80rem)];
 }
 
 @utility section-label {
@@ -285,6 +285,7 @@ html {
 .page-background {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 .page-background::before {
@@ -317,7 +318,7 @@ html {
   content: '';
   position: absolute;
   top: 112px;
-  left: max(24px, calc((100% - 64rem) / 2));
+  left: calc((100% - 80rem) / 2 - 190px);
   z-index: -1;
   width: 180px;
   height: 190px;
@@ -333,7 +334,7 @@ html {
   opacity: 0.045;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1679px) {
   .page-background::after {
     display: none;
   }
